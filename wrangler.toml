@@ -1,23 +1,22 @@
-# O nome precisa ser igual ao do Worker criado no painel da Cloudflare.
+# Olhar eMulti — Cloudflare Pages, conta Equipes Multi (projeto "olharemulti").
+# Produção: https://olharemulti.pages.dev  ·  Teste (dados fictícios): https://teste.olharemulti.pages.dev
 name = "olharemulti"
-main = "src/index.js"
+pages_build_output_dir = "./public"
 compatibility_date = "2025-06-01"
 
-[assets]
-directory = "./public"
-binding = "ASSETS"
-# A página inicial passa antes pelo Worker para receber o retorno do Apoio APS (?handoff=...)
-run_worker_first = ["/"]
-
+# Banco de produção
 [[d1_databases]]
 binding = "DB_REGULACAO"
-database_name = "emulti-db"
-database_id = "9c788fcf-16e5-4f0a-99f9-d7ab1c606420"
+database_name = "olhar-emulti-db"
+database_id = "49816931-d653-4eb1-aa15-891ad4a116ec"
 
-# Banco do Apoio APS: usado SOMENTE para validar o código de login integrado (handoff).
-[[d1_databases]]
-binding = "DB"
-database_name = "portal-saude-db"
-database_id = "4467670b-0e48-490a-8d56-fb4ad4cf6bce"
+# Ambiente de teste (branch "teste"): banco separado, só com dados fictícios
+[[env.preview.d1_databases]]
+binding = "DB_REGULACAO"
+database_name = "olhar-emulti-teste"
+database_id = "a5ca3b6a-12fa-4643-9c79-adabbd763bb5"
 
-# JWT_SECRET: local -> .dev.vars ; produção -> painel (Settings > Variables and Secrets) ou `wrangler secret put JWT_SECRET`
+# Segredos (painel do Pages > Settings > Variables and Secrets, ou `wrangler pages secret put NOME`):
+#   JWT_SECRET    — frase aleatória de 32+ caracteres
+#   REPASSE_CHAVE — a MESMA chave cadastrada no Worker repassador (pasta repassador/)
+# O antigo banco "emulti-db" (9c788fcf-…) da conta apoiosaude ficou só como backup: não usar.

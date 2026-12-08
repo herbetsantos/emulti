@@ -1,0 +1,14 @@
+# Worker "olharemulti" da conta apoiosaude: endereço antigo, ainda usado pelo portal Apoio APS.
+# Valida o código de login (handoff) no banco do portal e repassa ao eMulti (Pages) um código assinado.
+name = "olharemulti"
+main = "index.js"
+compatibility_date = "2025-06-01"
+
+# Banco do portal Apoio APS: só leitura/baixa dos códigos handoff_tokens
+[[d1_databases]]
+binding = "DB"
+database_name = "portal-saude-db"
+database_id = "4467670b-0e48-490a-8d56-fb4ad4cf6bce"
+
+# Segredo: REPASSE_CHAVE (o mesmo do Pages). Publicar com a conta apoiosaude:
+#   cd repassador && npx wrangler deploy && npx wrangler secret put REPASSE_CHAVE
