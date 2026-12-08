@@ -124,6 +124,25 @@ dialog h2{font-size:16.5px;font-weight:700;color:var(--primary-dark)}
 details.ac-hist{margin:4px 0 16px}details.ac-hist summary{cursor:pointer;font-weight:700;color:var(--primary-dark);margin-bottom:10px}
 .dados-tit{font-size:14px;color:var(--primary-dark);margin:6px 0 12px;padding-top:12px;border-top:1.5px solid var(--line)}
 </style>
+<style id="estilo-extra">
+.filtros{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin:0 0 12px}
+.filtros .field{margin:0;min-width:150px;flex:1 1 150px}
+.filtros .field.busca{flex:2 1 240px}
+.filtros .conta{font-size:13px;color:var(--muted);margin-left:auto;white-space:nowrap;align-self:center}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-bottom:12px}
+.kpi{padding:14px 16px}
+.kpi h3{font-size:13px;margin:0 0 8px;color:var(--muted);font-weight:600}
+.kpi .n{font-size:28px;font-weight:800;color:var(--primary-dark);line-height:1.1}
+.kpi ul{list-style:none;margin:6px 0 0;padding:0;font-size:13px}
+.kpi li{display:flex;justify-content:space-between;gap:8px;padding:2px 0}
+.rel-tabs{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.rel-tabs .panel h3{margin-top:0}
+.freq-alerta{color:#a4262c;font-weight:600}
+.pres-row{display:grid;grid-template-columns:minmax(160px,1fr) auto minmax(160px,1fr);gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid rgba(0,0,0,.06)}
+.pres-row input[type=text]{width:100%}
+.enc-lista td,.enc-lista th{font-size:13px}
+.aviso-final{background:rgba(0,0,0,.04);border-radius:8px;padding:8px 12px;font-size:13px;margin:8px 0}
+</style>
 </head>
 <body>
 
@@ -178,18 +197,35 @@ details.ac-hist{margin:4px 0 16px}details.ac-hist summary{cursor:pointer;font-we
       <div><div class="eyebrow">Olhar eMulti</div><h1 class="page__title">Guias</h1><p class="page__subtitle">Acompanhe os encaminhamentos e priorize os casos mais urgentes.</p></div>
       <button class="primary" id="btnNova">+ Nova guia</button>
     </div>
+    <div class="filtros" id="filtrosG">
+      <div class="field busca"><label for="fBusca">Paciente ou CPF</label><input id="fBusca" type="search" placeholder="Digite nome ou CPF" autocomplete="off"></div>
+      <div class="field"><label for="fSit">Situação</label><select id="fSit"></select></div>
+      <div class="field"><label for="fEsp">Especialidade</label><select id="fEsp"></select></div>
+      <div class="field"><label for="fEq">Equipe</label><select id="fEq"></select></div>
+      <span class="conta" id="fConta"></span>
+      <button type="button" class="mini" id="btnCsv">Exportar planilha (CSV)</button>
+    </div>
     <div class="panel table-wrap"><table class="data-table">
       <thead><tr><th>Paciente</th><th>Prioridade<span class="help" tabindex="0" role="note" aria-label="Escala de prioridade: de 0 (mais prioritário) a 3 (menos prioritário)." data-tip="Escala de prioridade: de 0 (mais prioritário) a 3 (menos prioritário).">?</span></th><th>Especialidade</th><th>Elegibilidade</th><th>Etiquetas</th><th>Status</th><th>Equipe</th></tr></thead>
       <tbody id="tbl"></tbody>
     </table></div>
     </section>
     <section id="vGrupos" style="display:none">
-      <div class="page__head"><div><div class="eyebrow">Olhar eMulti</div><h1 class="page__title">Grupos</h1><p class="page__subtitle">Defina seus grupos, os dias e os horários dos encontros. O mesmo profissional não pode ter grupos com horários conflitantes.</p></div><button class="primary" id="btnNovoGrupo">+ Novo grupo</button></div>
-      <div class="panel table-wrap"><table class="data-table"><thead><tr><th>Grupo</th><th>Especialidade</th><th>Responsável</th><th>Dias e horários</th><th>Guias</th><th>Situação</th><th></th></tr></thead><tbody id="tblG"></tbody></table></div>
+      <div class="page__head"><div><div class="eyebrow">Olhar eMulti</div><h1 class="page__title">Grupos</h1><p class="page__subtitle">Defina o ciclo, as vagas, o local, os dias e os horários de cada grupo; registre os encontros e a presença dos participantes.</p></div><button class="primary" id="btnNovoGrupo">+ Novo grupo</button></div>
+      <div class="panel table-wrap"><table class="data-table"><thead><tr><th>Grupo</th><th>Especialidade</th><th>Responsável</th><th>Dias e horários</th><th>Ciclo</th><th>Vagas</th><th>Encontros</th><th>Situação</th><th></th></tr></thead><tbody id="tblG"></tbody></table></div>
     </section>
     <section id="vRel" style="display:none">
-      <div class="page__head"><div><div class="eyebrow">Olhar eMulti</div><h1 class="page__title">Relatórios</h1><p class="page__subtitle">Resumo das guias que você pode acessar.</p></div></div>
-      <div class="stats" id="relBody"></div>
+      <div class="page__head"><div><div class="eyebrow">Olhar eMulti</div><h1 class="page__title">Relatórios</h1><p class="page__subtitle">Indicadores das guias e dos grupos que você pode acessar. O período considera a data de emissão das guias e a data dos encontros.</p></div></div>
+      <div class="filtros" id="filtrosR">
+        <div class="field"><label for="rDe">Emissão de</label><input id="rDe" type="date"></div>
+        <div class="field"><label for="rAte">até</label><input id="rAte" type="date"></div>
+        <div class="field"><label for="rEq">Equipe</label><select id="rEq"></select></div>
+        <div class="field"><label for="rUn">Unidade</label><select id="rUn"></select></div>
+        <div class="field"><label for="rEsp">Especialidade</label><select id="rEsp"></select></div>
+        <button type="button" class="primary" id="rAplicar">Atualizar</button>
+      </div>
+      <div id="relErr" class="err hidden" role="alert"></div>
+      <div id="relBody"></div>
     </section>
     <section id="admin" style="display:none">
       <div class="page__head"><div><div class="eyebrow">Administração</div><h1 class="page__title">Cadastros</h1><p class="page__subtitle">Gerencie usuários, equipes e unidades do Olhar eMulti.</p></div><button class="primary" id="admNovo"></button></div>
@@ -201,13 +237,41 @@ details.ac-hist{margin:4px 0 16px}details.ac-hist summary{cursor:pointer;font-we
 
 <dialog id="dlgA"><form id="dlgAF"><h2 id="dlgATit" style="margin-bottom:14px"></h2><div id="dlgAErr" class="err hidden" role="alert"></div><div id="dlgACampos"></div><div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px"><button type="button" id="dlgACan">Cancelar</button><button class="primary" id="dlgASal">Salvar</button></div></form></dialog>
 
-<dialog id="dlgGM"><h2 id="dlgGMTit" style="margin-bottom:14px"></h2><div id="gmErr" class="err hidden" role="alert"></div><div id="gmLista"></div><div class="actions"><button type="button" class="ghost" id="gmFechar">Fechar</button></div></dialog>
+<dialog id="dlgGM"><h2 id="dlgGMTit" style="margin-bottom:6px"></h2><p class="ac-muted" id="gmInfo"></p><div id="gmErr" class="err hidden" role="alert"></div><div id="gmLista"></div><div class="actions"><button type="button" class="ghost" id="gmFechar">Fechar</button></div></dialog>
+
+<dialog id="dlgEnc">
+  <h2 id="encTit" style="margin-bottom:6px"></h2>
+  <p class="ac-muted" id="encInfo"></p>
+  <div id="encErr" class="err hidden" role="alert"></div>
+  <form id="fEnc" class="ac-box hidden">
+    <b id="encFormTit">Registrar encontro</b>
+    <div class="row">
+      <div class="field"><label for="encData">Data</label><input id="encData" type="date" required></div>
+      <div class="field"><label for="encHora">Horário de início</label><input id="encHora" type="time" required></div>
+    </div>
+    <div class="field"><label for="encTema">Tema ou atividade</label><input id="encTema" maxlength="200" placeholder="Ex.: psicoeducação sobre ansiedade"></div>
+    <div class="field"><label for="encObs">Observação</label><input id="encObs" maxlength="500"></div>
+    <div class="field"><label>Presença</label><div id="encPres"></div></div>
+    <div class="actions"><button type="button" class="ghost hidden" id="encCancelarEd">Cancelar edição</button><button class="primary" id="encSalvar">Salvar encontro</button></div>
+  </form>
+  <div id="encLista"></div>
+  <div class="actions"><button type="button" class="ghost" id="encFechar">Fechar</button></div>
+</dialog>
 
 <dialog id="dlgG"><form id="fGrupo">
   <h2 id="dlgGTit" style="margin-bottom:14px"></h2>
   <div id="gpErr" class="err hidden" role="alert"></div>
   <div class="field"><label for="gpNome">Nome do grupo</label><input id="gpNome" required></div>
   <div class="field hidden" id="fgpProf"><label for="gpProf">Profissional responsável</label><select id="gpProf"></select></div>
+  <div class="row">
+    <div class="field"><label for="gpIni">Início do ciclo</label><input id="gpIni" type="date" required></div>
+    <div class="field"><label for="gpFim">Término do ciclo (vazio = contínuo)</label><input id="gpFim" type="date"></div>
+  </div>
+  <div class="row">
+    <div class="field"><label for="gpVagas">Vagas</label><input id="gpVagas" type="number" min="1" max="200" step="1" required></div>
+    <div class="field"><label for="gpPrev">Encontros previstos no ciclo</label><input id="gpPrev" type="number" min="1" step="1"></div>
+  </div>
+  <div class="field"><label for="gpLocal">Local dos encontros</label><input id="gpLocal" maxlength="200" required placeholder="Ex.: UBS Centro — sala de grupos"></div>
   <div class="field"><label>Dias e horários</label><div id="gpHor"></div><button type="button" class="mini" id="gpAdd">+ Adicionar dia/horário</button></div>
   <div class="field"><label for="gpStatus">Situação</label><select id="gpStatus"><option>Ativo</option><option>Inativo</option></select></div>
   <div class="actions"><button type="button" class="ghost" id="gpCan">Cancelar</button><button class="primary">Salvar grupo</button></div>
@@ -218,6 +282,7 @@ details.ac-hist{margin:4px 0 16px}details.ac-hist summary{cursor:pointer;font-we
   <div id="acomp" class="hidden"></div>
   <form id="fGuia">
     <h3 class="dados-tit hidden" id="gDadosTit">Dados da guia</h3>
+    <div id="gFinal" class="aviso-final hidden">Guia finalizada: os dados não podem ser alterados. Para corrigir, o Super Administrador pode reabri-la.</div>
     <div id="gErr" class="err hidden" role="alert"></div>
     <div class="field"><label>Elegibilidade<span class="help" tabindex="0" role="note" aria-label="Defina primeiro se o paciente é elegível a atendimento individual ou a atividade coletiva (grupo). Isso define o fluxo da guia." data-tip="Defina primeiro se o paciente é elegível a atendimento individual ou a atividade coletiva (grupo). Isso define o fluxo da guia.">?</span></label>
       <div class="seg" id="gModal" role="group" aria-label="Elegibilidade"><button type="button" data-m="Atendimento Individual">Atendimento Individual</button><button type="button" data-m="Atividade Coletiva">Atividade Coletiva</button></div></div>
@@ -243,18 +308,22 @@ details.ac-hist{margin:4px 0 16px}details.ac-hist summary{cursor:pointer;font-we
 </dialog>
 
 <script>
+
 const ESPECIALIDADES=['Psicologia','Fisioterapia','Nutrição','Fonoaudiologia','Serviço Social','Educação Física','Terapia Ocupacional'];
+const SITUACOES=['Aguardando agendamento','Agendamento realizado','Grupo agendado','Encerrada','Arquivada por falta de contato','Cancelada'];
+const FINAIS=['Encerrada','Arquivada por falta de contato','Cancelada'];
 let token=sessionStorage.getItem('token'), user=JSON.parse(sessionStorage.getItem('user')||'null'), guias=[], editId=null, ETQ=[], GR=[], EQS=[], modal='';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmtCpf=c=>String(c).replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/,'$1.$2.$3-$4');
 const PRI=['0','1','2','3'];
+const hojeISO=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Sao_Paulo'}).format(new Date());
 
 async function api(path,opt={}){
   const r=await fetch(path,{...opt,headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})}});
   const j=await r.json().catch(()=>({}));
   if(r.status===401&&path!=='/api/login'){sair();throw new Error(j.erro||'Sessão expirada.');}
-  if(!r.ok)throw new Error(j.erro||'Falha na requisição.');
+  if(!r.ok){const e=new Error(j.erro||'Falha na requisição.');e.dados=j;e.status=r.status;throw e;}
   return j;
 }
 function mostrarApp(){
@@ -280,29 +349,59 @@ $('fLogin').onsubmit=async e=>{
 };
 
 const ELEG={'Atendimento Individual':'Individual','Atividade Coletiva':'Coletiva'};
-const fmtD=s=>s?String(s).split('-').reverse().join('/'):'';
+const fmtD=s=>s?String(s).slice(0,10).split('-').reverse().join('/'):'';
 const fmtDH=iso=>new Date(iso).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',dateStyle:'short',timeStyle:'short'});
+const opts=(l,sel,vazio)=>(vazio!=null?`<option value="">${esc(vazio)}</option>`:'')+l.map(x=>{const [v,t]=Array.isArray(x)?x:[x,x];return `<option value="${esc(v)}"${String(v)===String(sel??'')?' selected':''}>${esc(t)}</option>`;}).join('');
 function dicaStatus(g){
   const w=(t,warn)=>`<span class="hint${warn?' warn':''}">${esc(t)}</span>`;
-  if(g.status==='Aguardando agendamento')return g.modalidade==='Atividade Coletiva'?w('Aguardando alocação em grupo'):w('Registrar agendamento',1);
+  const f=g.n_faltas?w(g.n_faltas+(g.n_faltas>1?' faltas':' falta')+' registrada'+(g.n_faltas>1?'s':''),1):'';
+  const com=()=>g.comunicacao_realizada==='Sim'?w('Paciente comunicado'):w('Comunicar paciente'+(g.n_contatos?' ('+g.n_contatos+' tentativa'+(g.n_contatos>1?'s':'')+')':''),1);
+  if(g.status==='Aguardando agendamento')return (g.modalidade==='Atividade Coletiva'?w('Aguardando alocação em grupo'):w('Registrar agendamento',1))+f;
   if(g.status==='Agendamento realizado'){
     const c=w('Consulta '+fmtD(g.data_consulta)+' '+g.hora_consulta);
-    if(g.consulta_passou)return c+w('Registrar comparecimento ou falta',1);
-    return c+(g.comunicacao_realizada==='Sim'?w('Paciente comunicado'):w('Comunicar paciente'+(g.n_contatos?' ('+g.n_contatos+' tentativa'+(g.n_contatos>1?'s':'')+')':''),1));
+    if(g.consulta_passou)return c+w('Registrar comparecimento ou falta',1)+f;
+    return c+com()+f;
   }
-  if(g.status==='Grupo agendado')return w('Grupo: '+(g.grupo_nome||'—'));
-  if(g.status==='Encerrada')return w(g.desfecho||'');
+  if(g.status==='Grupo agendado')return w('Grupo: '+(g.grupo_nome||'—'))+com();
+  if(FINAIS.includes(g.status))return w(g.desfecho||'');
   return '';
 }
-async function carregar(){
-  try{
-    [guias,ETQ]=await Promise.all([api('/api/guias'),api('/api/etiquetas')]);
-    $('tbl').innerHTML=guias.map(g=>`<tr data-id="${g.id}" tabindex="0">
+// ---------- Lista de guias com busca e filtros ----------
+function prepararFiltros(){
+  const keep=id=>$(id).value;
+  const s=keep('fSit'),e=keep('fEsp'),q=keep('fEq');
+  $('fSit').innerHTML=opts([['abertas','Em aberto'],['todas','Todas'],...SITUACOES],s||'abertas');
+  $('fEsp').innerHTML=opts([...new Set(guias.map(g=>g.especialidade))].sort(),e,'Todas');
+  const eqs=[...new Map(guias.map(g=>[g.equipe_id,g.equipe_nome||g.equipe_id])).entries()].sort((a,b)=>String(a[1]).localeCompare(b[1]));
+  $('fEq').innerHTML=opts(eqs,q,'Todas');
+}
+const norm=s=>String(s??'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+function guiasFiltradas(){
+  const q=norm($('fBusca').value).trim(),dig=q.replace(/\D/g,''),s=$('fSit').value,e=$('fEsp').value,eq=$('fEq').value;
+  return guias.filter(g=>(s==='todas'||(s==='abertas'?!FINAIS.includes(g.status):g.status===s))&&(!e||g.especialidade===e)&&(!eq||g.equipe_id===eq)
+    &&(!q||norm(g.nome_paciente).includes(q)||(dig.length>=3&&String(g.cpf_paciente).includes(dig))));
+}
+function renderLista(){
+  const l=guiasFiltradas();
+  $('fConta').textContent=l.length+' de '+guias.length+' guia'+(guias.length===1?'':'s');
+  $('tbl').innerHTML=l.map(g=>`<tr data-id="${g.id}" tabindex="0">
       <td><b>${esc(g.nome_paciente)}</b><br><small>${esc(fmtCpf(g.cpf_paciente))}</small></td>
       <td><span class="pri p${+g.prioridade}" title="Prioridade ${+g.prioridade}">${PRI[g.prioridade]??g.prioridade}</span></td>
       <td>${esc(g.especialidade)}</td><td title="${esc(g.modalidade||'')}">${esc(ELEG[g.modalidade]||'—')}</td><td>${(g.etiquetas?g.etiquetas.split(','):[]).map(i=>`<span class="tag">${esc(ETQ.find(e=>e.id===i)?.nome||i)}</span>`).join('')||'—'}</td>
       <td><span class="badge badge--user">${esc(g.status)}</span>${dicaStatus(g)}</td><td>${esc(g.equipe_nome||g.equipe_id)}${g.unidade_nome?`<br><small>${esc(g.unidade_nome)}</small>`:''}</td></tr>`).join('')
-      ||'<tr><td colspan="7" style="color:var(--muted)">Nenhuma guia ainda. Use “+ Nova guia” para cadastrar a primeira.</td></tr>';
+    ||`<tr><td colspan="7" style="color:var(--muted)">${guias.length?'Nenhuma guia com esses filtros.':'Nenhuma guia ainda. Use “+ Nova guia” para cadastrar a primeira.'}</td></tr>`;
+}
+['fBusca','fSit','fEsp','fEq'].forEach(id=>$(id).addEventListener(id==='fBusca'?'input':'change',renderLista));
+$('btnCsv').onclick=()=>{
+  const cols=[['Guia','id'],['Paciente','nome_paciente'],['CPF',g=>fmtCpf(g.cpf_paciente)],['Especialidade','especialidade'],['Prioridade','prioridade'],['Elegibilidade','modalidade'],['Situação','status'],['Emissão',g=>fmtD(g.data_emissao)],['Consulta',g=>g.data_consulta?fmtD(g.data_consulta)+' '+(g.hora_consulta||''):''],['Grupo','grupo_nome'],['Comunicado','comunicacao_realizada'],['Faltas','n_faltas'],['Desfecho','desfecho'],['Equipe','equipe_nome'],['Unidade','unidade_nome']];
+  const val=(g,c)=>typeof c==='function'?c(g):g[c];
+  const linhas=[cols.map(c=>c[0]),...guiasFiltradas().map(g=>cols.map(c=>val(g,c[1])))].map(l=>l.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';'));
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+linhas.join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='guias-olhar-emulti-'+hojeISO()+'.csv';document.body.appendChild(a);a.click();a.remove();
+};
+async function carregar(){
+  try{
+    [guias,ETQ]=await Promise.all([api('/api/guias'),api('/api/etiquetas')]);
+    prepararFiltros();renderLista();
   }catch(e){if(token)alert(e.message);}
 }
 $('tbl').onclick=e=>{const tr=e.target.closest('tr[data-id]');if(tr)abrir(guias.find(g=>g.id==tr.dataset.id));};
@@ -319,13 +418,17 @@ function renderEtq(sel,esp){
 $('gEsp').onchange=()=>renderEtq(etqSel(),$('gEsp').value);
 $('gCpf').oninput=e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,11).replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2');};
 
+function travarForm(final){
+  $('gFinal').classList.toggle('hidden',!final);$('btnSalvarG').classList.toggle('hidden',final);
+  $('fGuia').querySelectorAll('input,select,textarea').forEach(i=>i.disabled=final||(i.id==='gEsp'&&$('gEsp').dataset.trava==='1'));
+}
 async function abrir(g){
   editId=g?g.id:null;$('gErr').classList.add('hidden');$('fGuia').reset();
   $('dlgTitulo').textContent=g?'Guia de '+g.nome_paciente:'Nova guia';
   $('btnSalvarG').textContent=g?'Salvar dados':'Salvar guia';$('gDadosTit').classList.toggle('hidden',!g);
   const execu=user.role==='Profissional Executante';
   $('gEsp').innerHTML=(execu&&!g?[user.esp]:g?[g.especialidade]:ESPECIALIDADES).map(x=>`<option>${esc(x)}</option>`).join('');
-  $('gEsp').disabled=!!g||execu;
+  $('gEsp').dataset.trava=(!!g||execu)?'1':'0';
   try{ETQ=await api('/api/etiquetas');}catch{}
   $('fEquipe').classList.toggle('hidden',execu||!!g);$('fUnidade').classList.toggle('hidden',!!g);
   $('gOrigem').classList.toggle('hidden',!g);$('gOrigem').textContent=g?'Equipe: '+(g.equipe_nome||g.equipe_id)+' · Unidade: '+(g.unidade_nome||'não informada'):'';
@@ -337,9 +440,11 @@ async function abrir(g){
   if(g){
     $('gNome').value=g.nome_paciente;$('gCpf').value=fmtCpf(g.cpf_paciente);$('gPri').value=g.prioridade;$('gData').value=g.data_emissao;
     $('gMotivo').value=g.motivo_encaminhamento;
-  }else $('gData').value=new Date().toISOString().slice(0,10);
+  }else $('gData').value=hojeISO();
+  $('gData').max=hojeISO();
   setModal(g?g.modalidade:'',g&&g.status!=='Aguardando agendamento'); // elegibilidade só muda enquanto aguarda agendamento
   renderEtq(g&&g.etiquetas?g.etiquetas.split(','):[],g?g.especialidade:$('gEsp').value);
+  travarForm(!!g&&FINAIS.includes(g.status));
   $('acomp').classList.toggle('hidden',!g);$('acomp').innerHTML='';
   $('dlg').showModal();
   if(g)acomp(g.id);
@@ -361,72 +466,87 @@ $('fGuia').onsubmit=async e=>{
   const body={nome:$('gNome').value,cpf:$('gCpf').value,especialidade:$('gEsp').value,prioridade:$('gPri').value,data_emissao:$('gData').value,
     motivo_encaminhamento:$('gMotivo').value,equipe_id:$('gEquipe').value,unidade_id:$('gUnidade').value,modalidade:modal,etiquetas:etqSel()};
   if(!editId&&!modal){$('gErr').textContent='Defina a elegibilidade: Atendimento Individual ou Atividade Coletiva.';$('gErr').classList.remove('hidden');return;}
+  const enviar=b=>api(editId?`/api/guias/${editId}`:'/api/guias',{method:editId?'PUT':'POST',body:JSON.stringify(b)});
   try{
-    await api(editId?`/api/guias/${editId}`:'/api/guias',{method:editId?'PUT':'POST',body:JSON.stringify(body)});
+    try{await enviar(body);}
+    catch(err){
+      if(!err.dados?.duplicada)throw err;
+      if(!confirm(err.message+'\n\nCadastrar mesmo assim? O registro ficará no histórico da nova guia.'))return;
+      await enviar({...body,confirmar_duplicidade:true});
+    }
     $('dlg').close();carregar();
   }catch(err){$('gErr').textContent=err.message;$('gErr').classList.remove('hidden');}
 };
 
-// ---------- Acompanhamento da guia: agendamento, comunicação, desfecho e histórico ----------
+// ---------- Acompanhamento da guia: agendamento, comunicação, grupo, desfecho, cancelamento e histórico ----------
 let AC=null;
 async function acomp(id){
   try{AC=await api('/api/guias/'+id+'/acompanhamento');renderAcomp();}
   catch(e){$('acomp').innerHTML=`<div class="err">${esc(e.message)}</div>`;}
 }
+const optL=(l,sel)=>l.map(x=>`<option${x===sel?' selected':''}>${esc(x)}</option>`).join('');
+function boxComunicacao(r,contatos,oque){
+  let x=`<div class="ac-box"><b>Comunicação com o paciente</b>`;
+  if(r.comunicado){const c=[...contatos].reverse().find(k=>k.vigente&&k.resultado==='Contato realizado');
+    return x+`<p class="ac-ok">✔ Paciente comunicado${oque?' '+oque:''}${c?' em '+fmtDH(c.data_hora)+' ('+esc(c.meio)+')':''}</p></div>`;}
+  return x+`<div class="ac-prog">Tentativas válidas: <b>${r.tentativas}/${r.min_tentativas}</b> · Dias diferentes: <b>${r.dias}/${r.min_dias}</b></div>
+    <div class="ac-row"><select id="acMeio" aria-label="Meio de contato">${optL(AC.meios)}</select><select id="acRes" aria-label="Resultado do contato"><option value="" disabled selected hidden>Resultado do contato…</option>${optL(AC.resultados)}</select><input type="text" id="acObs" placeholder="Observação (opcional)" maxlength="300"><button type="button" class="primary" data-act="contato">Registrar tentativa</button></div>
+    <p class="ac-muted">Para arquivar por falta de contato: ${r.min_tentativas} tentativas sem sucesso, com no mínimo ${r.intervalo_min} min entre elas, em pelo menos ${r.min_dias} dias diferentes.</p>
+    <div class="ac-row" style="margin-top:8px"><button type="button" class="ghost" data-act="arquivar"${r.ok?'':' disabled'}>Arquivar por falta de contato</button></div></div>`;
+}
+const horariosTxt=hs=>hs.map(k=>DIAS_C[k.dia_semana]+' '+k.hora_inicio+'–'+k.hora_fim).join(', ');
+const cicloTxt=(i,f)=>i?(f?fmtD(i)+' a '+fmtD(f):'desde '+fmtD(i)+' (contínuo)'):'não definido';
 function renderAcomp(){
   const {guia:g,contatos,historico,regra:r}=AC,st=g.status;
-  const opt=(l,sel)=>l.map(x=>`<option${x===sel?' selected':''}>${esc(x)}</option>`).join('');
   const formAgenda=(tit,btn,rem)=>`<div class="ac-box"${rem?' id="acRem" style="display:none"':''}><b>${tit}</b><div class="ac-row"><input type="date" id="acData" aria-label="Dia da consulta" value="${esc(g.data_consulta||'')}"><input type="time" id="acHora" aria-label="Horário da consulta" value="${esc(g.hora_consulta||'')}"><button type="button" class="primary" data-act="agendar">${btn}</button></div>${rem?'<p class="ac-muted">Ao remarcar, o paciente precisa ser comunicado novamente da nova data.</p>':''}</div>`;
   let x=`<div class="ac-head"><span class="badge badge--user">${esc(st)}</span>`;
-  if(g.data_consulta)x+=`<span class="ac-info">Primeira consulta: <b>${fmtD(g.data_consulta)} às ${esc(g.hora_consulta)}</b></span>`;
-  if(g.desfecho)x+=`<span class="ac-info">Desfecho: <b>${esc(g.desfecho)}</b>${g.motivo_falta?' — '+esc(g.motivo_falta)+(g.motivo_falta_obs?' ('+esc(g.motivo_falta_obs)+')':''):''}</span>`;
+  if(g.data_consulta)x+=`<span class="ac-info">Consulta: <b>${fmtD(g.data_consulta)} às ${esc(g.hora_consulta)}</b></span>`;
+  if(g.n_faltas)x+=`<span class="ac-info">Faltas registradas: <b>${g.n_faltas}</b>${g.motivo_falta&&!FINAIS.includes(st)?' (última: '+esc(g.motivo_falta)+')':''}</span>`;
+  if(g.desfecho)x+=`<span class="ac-info">Desfecho: <b>${esc(g.desfecho)}</b>${g.motivo_falta&&g.desfecho==='Faltou'?' — '+esc(g.motivo_falta)+(g.motivo_falta_obs?' ('+esc(g.motivo_falta_obs)+')':''):''}</span>`;
   if(g.data_encerramento)x+=`<span class="ac-info">Registrado em ${fmtDH(g.data_encerramento)} por ${esc(g.encerrado_por||'—')}</span>`;
   x+=`</div><div id="acErr" class="err hidden" role="alert"></div>`;
   if(st==='Aguardando agendamento'){
-    x+=g.modalidade==='Atendimento Individual'?formAgenda('Registrar o agendamento da primeira consulta','Registrar agendamento',false)
-      :'<div class="ac-box"><b>Atividade coletiva</b><p class="ac-muted">Escolha o grupo em que o paciente vai participar.</p><div class="ac-row"><select id="acGrp" aria-label="Grupo"><option value="">Carregando grupos…</option></select><button type="button" class="primary" data-act="alocar">Alocar ao grupo</button></div></div>';
+    x+=g.modalidade==='Atendimento Individual'?formAgenda(g.n_faltas?'Registrar o novo agendamento':'Registrar o agendamento da primeira consulta','Registrar agendamento',false)
+      :'<div class="ac-box"><b>Atividade coletiva</b><p class="ac-muted">Escolha o grupo em que o paciente vai participar. Depois da alocação, registre a comunicação com o paciente.</p><div class="ac-row"><select id="acGrp" aria-label="Grupo"><option value="">Carregando grupos…</option></select><button type="button" class="primary" data-act="alocar">Alocar ao grupo</button></div></div>';
   }
   if(st==='Grupo agendado'){
-    const gp=AC.grupo;
-    x+=`<div class="ac-box"><b>Grupo: ${esc(gp?gp.nome:'—')}</b><p class="ac-muted">${gp?esc('Responsável: '+(gp.profissional_nome||'—')+(gp.horarios.length?' · '+gp.horarios.map(k=>DIAS_C[k.dia_semana]+' '+k.hora_inicio+'–'+k.hora_fim).join(', '):'')):''}</p>`;
-    if(AC.pode_gerir_grupo)x+=`<div class="ac-row"><button type="button" class="mini" data-act="rmgrupo">Remover do grupo</button></div></div>
-      <div class="ac-box"><b>Encerrar a participação</b><div class="ac-row"><select id="acMotG" aria-label="Motivo do encerramento">${opt(AC.motivos_grupo)}</select><input id="acObsG" placeholder="Observação (opcional)" aria-label="Observação"><button type="button" class="primary" data-act="encerrargrupo">Encerrar participação</button></div>`;
-    x+='</div>';
+    const gp=AC.grupo,f=gp?.frequencia;
+    x+=`<div class="ac-box"><b>Grupo: ${esc(gp?gp.nome:'—')}</b><p class="ac-muted">${gp?esc('Responsável: '+(gp.profissional_nome||'—')+(gp.horarios.length?' · '+horariosTxt(gp.horarios):'')+(gp.local?' · '+gp.local:'')+' · Ciclo: '+cicloTxt(gp.data_inicio,gp.data_fim)):''}</p>`;
+    if(f)x+=`<p>${f.encontros?`Frequência: <b>${f.presencas}/${f.encontros}</b> encontros (${f.percentual}%)${f.faltas_seguidas>=2?` · <span class="freq-alerta">${f.faltas_seguidas} faltas seguidas</span>`:''}`:'Nenhum encontro registrado desde a alocação.'}</p>`;
+    if(AC.pode_remover_grupo)x+=`<div class="ac-row"><button type="button" class="mini" data-act="rmgrupo">Remover do grupo</button></div>`;
+    x+='</div>'+boxComunicacao(r,contatos,'do grupo');
+    if(AC.pode_gerir_grupo)x+=`<div class="ac-box"><b>Encerrar a participação</b><div class="ac-row"><select id="acMotG" aria-label="Motivo do encerramento">${optL(AC.motivos_grupo)}</select><input id="acObsG" placeholder="Observação (obrigatória se “Outro”)" aria-label="Observação"><button type="button" class="primary" data-act="encerrargrupo">Encerrar participação</button></div></div>`;
   }
   if(st==='Agendamento realizado'){
-    x+=`<div class="ac-row"><button type="button" class="mini" data-act="remarcar">Remarcar consulta</button></div>`+formAgenda('Remarcar a primeira consulta','Salvar nova data',true);
-    x+=`<div class="ac-box"><b>Comunicação com o paciente</b>`;
-    if(r.comunicado){const c=[...contatos].reverse().find(k=>k.vigente&&k.resultado==='Contato realizado');
-      x+=`<p class="ac-ok">✔ Paciente comunicado${c?' em '+fmtDH(c.data_hora)+' ('+esc(c.meio)+')':''}</p>`;}
-    else{
-      x+=`<div class="ac-prog">Tentativas válidas: <b>${r.tentativas}/${r.min_tentativas}</b> · Dias diferentes: <b>${r.dias}/${r.min_dias}</b></div>
-      <div class="ac-row"><select id="acMeio" aria-label="Meio de contato">${opt(AC.meios)}</select><select id="acRes" aria-label="Resultado do contato"><option value="" disabled selected hidden>Resultado do contato…</option>${opt(AC.resultados)}</select><input type="text" id="acObs" placeholder="Observação (opcional)" maxlength="300"><button type="button" class="primary" data-act="contato">Registrar tentativa</button></div>
-      <p class="ac-muted">Para arquivar por falta de contato: ${r.min_tentativas} tentativas sem sucesso, com no mínimo ${r.intervalo_min} min entre elas, em pelo menos ${r.min_dias} dias diferentes.</p>
-      <div class="ac-row" style="margin-top:8px"><button type="button" class="ghost" data-act="arquivar"${r.ok?'':' disabled'}>Arquivar por falta de contato</button></div>`;
-    }
-    x+=`</div><div class="ac-box"><b>Desfecho da consulta</b>`;
+    x+=`<div class="ac-row"><button type="button" class="mini" data-act="remarcar">Remarcar consulta</button></div>`+formAgenda('Remarcar a consulta','Salvar nova data',true);
+    x+=boxComunicacao(r,contatos,'do agendamento');
+    x+=`<div class="ac-box"><b>Desfecho da consulta</b>`;
     if(!g.consulta_passou)x+=`<p class="ac-muted">Poderá ser registrado a partir de ${fmtD(g.data_consulta)} às ${esc(g.hora_consulta)}.</p>`;
     else x+=`<div class="ac-row"><label class="chk"><input type="radio" name="acDes" value="Compareceu">Compareceu</label><label class="chk"><input type="radio" name="acDes" value="Faltou">Faltou</label></div>
-      <div id="acFalta" class="hidden"><div class="ac-row"><select id="acMot" aria-label="Motivo da falta">${opt(AC.motivos_falta,'Não informado')}</select><input type="text" id="acMotObs" placeholder="Detalhe do motivo (obrigatório se “Outro”)" maxlength="300"></div></div>
-      <button type="button" class="primary" data-act="desfecho">Encerrar guia</button>`;
+      <div id="acFalta" class="hidden"><div class="ac-row"><select id="acMot" aria-label="Motivo da falta">${optL(AC.motivos_falta,'Não informado')}</select><input type="text" id="acMotObs" placeholder="Detalhe do motivo (obrigatório se “Outro”)" maxlength="300"></div>
+      <div class="ac-row"><label class="chk"><input type="radio" name="acApos" value="reagendar" checked>Devolver para novo agendamento</label><label class="chk"><input type="radio" name="acApos" value="encerrar">Encerrar a guia</label></div></div>
+      <button type="button" class="primary" data-act="desfecho">Registrar desfecho</button>`;
     x+=`</div>`;
   }
+  if(AC.pode_cancelar)x+=`<details class="ac-box"><summary><b>Cancelar a guia</b> <span class="ac-muted">(duplicada, lançada por engano, desistência, mudança de município, óbito)</span></summary><div class="ac-row"><select id="acMotC" aria-label="Motivo do cancelamento">${optL(AC.motivos_cancelamento)}</select><input id="acObsC" placeholder="Observação (obrigatória se “Outro”)" maxlength="300"><button type="button" class="ghost" data-act="cancelar">Cancelar guia</button></div></details>`;
   if(AC.pode_reabrir)x+=`<div class="ac-row"><button type="button" class="ghost" data-act="reabrir">Reabrir guia (correção)</button></div>`;
-  const ev=[...contatos.map(c=>({t:c.data_hora,txt:`Tentativa de contato (${c.meio}): ${c.resultado}`+(c.observacao?' — '+c.observacao:'')+(c.vigente?'':' · agendamento anterior'),u:c.usuario_nome})),
+  const ev=[...contatos.map(c=>({t:c.data_hora,txt:`Tentativa de contato (${c.meio}): ${c.resultado}`+(c.observacao?' — '+c.observacao:'')+(c.vigente?'':' · agendamento ou alocação anterior'),u:c.usuario_nome})),
     ...historico.map(k=>({t:k.data_hora,txt:k.acao+(k.detalhe?' — '+k.detalhe:''),u:k.usuario_nome}))].sort((a,b)=>a.t<b.t?-1:1);
   x+=`<details class="ac-hist"><summary>Histórico (${ev.length})</summary><ol class="tl">${ev.map(k=>`<li><time>${fmtDH(k.t)}</time>${esc(k.txt)} <small>${k.u?'· '+esc(k.u):''}</small></li>`).join('')}</ol></details>`;
   $('acomp').innerHTML=x;
   if($('acGrp'))preencherGrupos(g);
   if(st!=='Aguardando agendamento')setModal(g.modalidade,true);
 }
+const podeAlocarEm=(k,g)=>user.role==='Super Administrador'||user.role==='Gerenciamento'||(user.role==='Gerenciamento Local'&&g.unidade_id===user.uni)||k.profissional_id===user.id;
 async function preencherGrupos(g){
   const sel=$('acGrp');
   try{
-    const lista=(await api('/api/grupos')).filter(k=>k.status==='Ativo'&&k.equipe_id===g.equipe_id&&k.especialidade===g.especialidade&&(user.role==='Super Administrador'||k.profissional_id===user.id));
+    const lista=(await api('/api/grupos')).filter(k=>k.status==='Ativo'&&!k.ciclo_encerrado&&k.equipe_id===g.equipe_id&&k.especialidade===g.especialidade&&podeAlocarEm(k,g));
     if($('acGrp')!==sel)return;
-    sel.innerHTML=lista.length?'<option value="" disabled selected hidden>Escolha o grupo…</option>'+lista.map(k=>`<option value="${esc(k.id)}">${esc(k.nome+' — '+k.horarios.map(x=>DIAS_C[x.dia_semana]+' '+x.hora_inicio).join(', '))}</option>`).join('')
-      :'<option value="">Nenhum grupo ativo seu para esta especialidade</option>';
-    sel.nextElementSibling.disabled=!lista.length;
+    const livre=k=>k.vagas_livres==null||k.vagas_livres>0;
+    sel.innerHTML=lista.length?'<option value="" disabled selected hidden>Escolha o grupo…</option>'+lista.map(k=>`<option value="${esc(k.id)}"${livre(k)?'':' disabled'}>${esc(k.nome+' — '+horariosTxt(k.horarios)+(k.local?' · '+k.local:'')+' · '+(k.vagas_livres==null?'sem limite de vagas':k.vagas_livres?k.vagas_livres+' vaga'+(k.vagas_livres>1?'s':'')+' livre'+(k.vagas_livres>1?'s':''):'sem vagas'))}</option>`).join('')
+      :'<option value="">Nenhum grupo ativo desta equipe e especialidade disponível para você</option>';
+    sel.nextElementSibling.disabled=!lista.some(livre);
   }catch(e){sel.innerHTML='<option value="">Não foi possível carregar os grupos</option>';}
 }
 $('acomp').addEventListener('change',e=>{if(e.target.name==='acDes')$('acFalta').classList.toggle('hidden',e.target.value!=='Faltou');});
@@ -440,14 +560,18 @@ $('acomp').addEventListener('click',async e=>{
     else if(a==='arquivar'){if(!confirm('Arquivar esta guia por falta de contato? O registro fica no histórico.'))return;await post('arquivar');}
     else if(a==='desfecho'){
       const r=document.querySelector('input[name=acDes]:checked');if(!r)return erro('Informe se o paciente compareceu ou faltou.');
-      if(!confirm('Registrar “'+r.value+'” e encerrar esta guia?'))return;
-      await post('desfecho',{resultado:r.value,motivo_falta:$('acMot')?.value,motivo_falta_obs:$('acMotObs')?.value});
+      const apos=document.querySelector('input[name=acApos]:checked')?.value||'encerrar';
+      const msg=r.value==='Compareceu'?'Registrar o comparecimento e encerrar esta guia?':apos==='reagendar'?'Registrar a falta e devolver a guia para novo agendamento?':'Registrar a falta e encerrar esta guia?';
+      if(!confirm(msg))return;
+      await post('desfecho',{resultado:r.value,motivo_falta:$('acMot')?.value,motivo_falta_obs:$('acMotObs')?.value,apos_falta:apos});
     }
     else if(a==='alocar'){const gp=$('acGrp').value;if(!gp)return erro('Escolha o grupo.');await api(`/api/grupos/${gp}/guias`,{method:'POST',body:JSON.stringify({guia_id:id})});}
     else if(a==='rmgrupo'){if(!confirm('Remover o paciente deste grupo? A guia volta a aguardar alocação.'))return;await api(`/api/grupos/${AC.grupo.id}/guias/${id}`,{method:'DELETE'});}
     else if(a==='encerrargrupo'){if(!confirm('Encerrar a participação do paciente no grupo? A guia será encerrada.'))return;await post('encerrar-grupo',{motivo:$('acMotG').value,observacao:$('acObsG').value});}
+    else if(a==='cancelar'){if(!confirm('Cancelar esta guia? O motivo fica no histórico e só o Super Administrador pode reabri-la.'))return;await post('cancelar',{motivo:$('acMotC').value,observacao:$('acObsC').value});}
     else if(a==='reabrir'){if(!confirm('Reabrir esta guia? A correção fica registrada no histórico.'))return;await post('reabrir');}
     await acomp(id);carregar();
+    const g=AC.guia;travarForm(FINAIS.includes(g.status));
   }catch(ex){erro(ex.message);}
 });
 
@@ -473,7 +597,7 @@ $('acomp').addEventListener('click',async e=>{
 })();
 const PORTAL_URL='https://atencaoprimaria.apoiosaude.workers.dev';
 $('portalBtn').onclick=()=>{$('portalBtn').disabled=true;$('portalBtn').querySelector('span').textContent='Redirecionando…';
-  location.href=PORTAL_URL+'/login.html?next='+encodeURIComponent(location.origin+'/');};
+  location.href=PORTAL_URL+'/login.html?next='+encodeURIComponent('https://olharemulti.apoiosaude.workers.dev/');};
 addEventListener('pageshow',()=>{$('portalBtn').disabled=false;$('portalBtn').querySelector('span').textContent='Acessar com Apoio APS';});
 (function(){ // retorno do Apoio APS: token no fragmento (#sso=) ou erro na URL (?erro=)
   const q=new URLSearchParams(location.search),t=new URLSearchParams(location.hash.slice(1)).get('sso');
@@ -484,7 +608,7 @@ addEventListener('pageshow',()=>{$('portalBtn').disabled=false;$('portalBtn').qu
   const e=erros[q.get('erro')];if(e){$('loginErr').textContent=e;$('loginErr').classList.remove('hidden');}
 })();
 
-// ---------- Administração (Super Administrador) ----------
+// ---------- Navegação ----------
 const NIVEIS=['Super Administrador','Gerenciamento','Gerenciamento Local','Profissional Executante'];
 let AD=null,aba='usuarios';
 function vista(v){
@@ -495,18 +619,45 @@ function vista(v){
 }
 $('navGuias').onclick=()=>{vista('guias');carregar();};
 $('navGrupos').onclick=()=>{vista('grupos');carregarGrupos();};
-$('navRel').onclick=async()=>{vista('rel');await carregar();renderRel();};
+$('navRel').onclick=()=>{vista('rel');abrirRel();};
 $('navAdmin').onclick=()=>{vista('admin');carregarAdmin();};
 
-// ---------- Relatórios (resumo simples a partir das guias carregadas) ----------
-function renderRel(){
-  const conta=f=>{const m={};guias.forEach(g=>{const k=f(g)||'Não informada';m[k]=(m[k]||0)+1;});return Object.entries(m).sort((a,b)=>b[1]-a[1]);};
-  const bloco=(t,l)=>`<div class="panel"><h3>${t}</h3><table>${l.map(([k,n])=>`<tr><td>${esc(k)}</td><td>${n}</td></tr>`).join('')||'<tr><td>—</td></tr>'}</table></div>`;
-  $('relBody').innerHTML=`<div class="panel"><h3>Total de guias</h3><div style="font-size:34px;font-weight:800;color:var(--primary-dark)">${guias.length}</div></div>`
-    +bloco('Por status',conta(g=>g.status))+bloco('Por elegibilidade',conta(g=>g.modalidade))+bloco('Por desfecho',(()=>{const m={};guias.filter(g=>g.desfecho).forEach(g=>m[g.desfecho]=(m[g.desfecho]||0)+1);return Object.entries(m);})())+bloco('Por especialidade',conta(g=>g.especialidade));
+// ---------- Relatórios ----------
+let relPronto=false;
+async function abrirRel(){
+  if(!relPronto){
+    try{EQS=await api('/api/equipes');}catch{EQS=[];}
+    const uns=[...new Map(EQS.flatMap(e=>e.unidades).map(u=>[u.id,u.nome])).entries()].sort((a,b)=>a[1].localeCompare(b[1]));
+    $('rEq').innerHTML=opts(EQS.map(e=>[e.id,e.nome]),'','Todas');$('rUn').innerHTML=opts(uns,'','Todas');$('rEsp').innerHTML=opts(ESPECIALIDADES,'','Todas');
+    relPronto=true;
+  }
+  carregarRel();
+}
+$('rAplicar').onclick=carregarRel;
+async function carregarRel(){
+  const p=new URLSearchParams();[['de','rDe'],['ate','rAte'],['equipe_id','rEq'],['unidade_id','rUn'],['especialidade','rEsp']].forEach(([k,i])=>{if($(i).value)p.set(k,$(i).value);});
+  $('relErr').classList.add('hidden');
+  try{renderRel(await api('/api/relatorio?'+p));}catch(e){$('relErr').textContent=e.message;$('relErr').classList.remove('hidden');}
+}
+function renderRel(d){
+  const v=x=>x==null?'—':x, pc=x=>x==null?'—':x+'%';
+  const kpi=(t,n,itens)=>`<div class="panel kpi"><h3>${t}</h3><div class="n">${n}</div>${itens?`<ul>${itens.map(([a,b])=>`<li><span>${esc(a)}</span><b>${esc(b)}</b></li>`).join('')}</ul>`:''}</div>`;
+  const tab=(t,l)=>`<div class="panel"><h3>${t}</h3><table class="data-table">${l.map(([k,n])=>`<tr><td>${esc(k)}</td><td style="text-align:right">${n}</td></tr>`).join('')||'<tr><td>—</td></tr>'}</table></div>`;
+  let x='<div class="kpis">'
+    +kpi('Guias no período',d.total,[['Em aberto',d.total-(d.por_status.filter(([s])=>FINAIS.includes(s)).reduce((a,[,n])=>a+n,0))]])
+    +kpi('Fila de espera',d.fila.individual+d.fila.coletiva,[['Atendimento individual',d.fila.individual],['Atividade coletiva',d.fila.coletiva],['Espera mediana (dias)',v(d.fila.espera_mediana_dias)],['Há mais de 30 dias',d.fila.acima_30_dias],['Há mais de 60 dias',d.fila.acima_60_dias]])
+    +kpi('Tempo até o acesso',v(d.acesso.dias_mediana)+(d.acesso.dias_mediana==null?'':' dias'),[['Mediana da emissão até o agendamento ou a alocação',''],['Guias com acesso',d.acesso.guias_com_acesso]])
+    +kpi('Consultas individuais',pc(d.consultas.taxa_falta),[['Taxa de falta',''],['Compareceram',d.consultas.compareceu],['Faltaram',d.consultas.faltou]])
+    +kpi('Comunicação',d.comunicacao.aguardando?Math.round(d.comunicacao.comunicados/d.comunicacao.aguardando*100)+'%':'—',[['Comunicados entre os agendados e alocados',''],['Agendados ou alocados',d.comunicacao.aguardando],['Comunicados',d.comunicacao.comunicados],['Arquivadas por falta de contato',d.comunicacao.arquivadas_falta_contato]])
+    +kpi('Grupos',d.grupos.ativos+' ativo'+(d.grupos.ativos===1?'':'s'),[['Participantes / vagas',d.grupos.participantes+' / '+d.grupos.vagas],['Encontros no período',d.grupos.encontros],['Frequência média',pc(d.grupos.frequencia_media)]])
+    +'</div><div class="rel-tabs">'
+    +tab('Por situação',d.por_status)+tab('Por especialidade',d.por_especialidade)+tab('Por elegibilidade',d.por_elegibilidade)+tab('Desfechos',d.desfechos)+tab('Por equipe',d.por_equipe)+tab('Por unidade',d.por_unidade)
+    +'</div>';
+  x+=`<div class="panel table-wrap" style="margin-top:12px"><h3>Grupos</h3><table class="data-table"><thead><tr><th>Grupo</th><th>Especialidade</th><th>Responsável</th><th>Ciclo</th><th>Participantes</th><th>Ocupação</th><th>Encontros no período</th><th>Frequência</th><th>Situação</th></tr></thead><tbody>${d.grupos.lista.map(g=>`<tr><td>${esc(g.nome)}</td><td>${esc(g.especialidade)}</td><td>${esc(g.profissional_nome||'—')}</td><td>${esc(cicloTxt(g.data_inicio,g.data_fim))}</td><td>${g.participantes}${g.vagas?' / '+g.vagas:''}</td><td>${pc(g.ocupacao)}</td><td>${g.encontros}${g.encontros_previstos?' (previstos no ciclo: '+g.encontros_previstos+')':''}</td><td>${pc(g.frequencia)}</td><td>${esc(g.status)}</td></tr>`).join('')||'<tr><td colspan="9">Nenhum grupo.</td></tr>'}</tbody></table></div>`;
+  $('relBody').innerHTML=x;
 }
 
-// ---------- Grupos: o profissional define seus grupos, dias e horários ----------
+// ---------- Grupos ----------
 const DIAS_N=['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'],DIAS_C=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'],ORDEM_DIAS=[1,2,3,4,5,6,0];
 const podeGrupo=()=>!!user&&((user.role==='Profissional Executante'&&!!user.eq)||user.role==='Super Administrador');
 let gpId=null;
@@ -515,10 +666,13 @@ async function carregarGrupos(){
   try{
     GR=await api('/api/grupos');
     $('tblG').innerHTML=GR.map(g=>{const meu=user.role==='Super Administrador'||g.profissional_id===user.id;
-      return `<tr><td><b>${esc(g.nome)}</b></td><td>${esc(g.especialidade)}</td><td>${esc(g.profissional_nome||'—')}</td>
-      <td>${g.horarios.map(x=>`<span class="tag">${esc(DIAS_C[x.dia_semana]+' '+x.hora_inicio+'–'+x.hora_fim)}</span>`).join('')||'—'}</td><td>${g.total_guias}</td><td>${esc(g.status)}</td>
-      <td><button class="mini" data-gm="${esc(g.id)}">Participantes</button>${meu?` <button class="mini" data-ge="${esc(g.id)}">Editar</button> <button class="mini" data-gd="${esc(g.id)}">Excluir</button>`:''}</td></tr>`;}).join('')
-      ||'<tr><td colspan="7" style="color:var(--muted)">Nenhum grupo cadastrado ainda.</td></tr>';
+      return `<tr><td><b>${esc(g.nome)}</b>${g.local?`<br><small>${esc(g.local)}</small>`:''}</td><td>${esc(g.especialidade)}</td><td>${esc(g.profissional_nome||'—')}</td>
+      <td>${g.horarios.map(x=>`<span class="tag">${esc(DIAS_C[x.dia_semana]+' '+x.hora_inicio+'–'+x.hora_fim)}</span>`).join('')||'—'}</td>
+      <td>${esc(cicloTxt(g.data_inicio,g.data_fim))}${g.ciclo_encerrado?'<br><small class="freq-alerta">ciclo encerrado</small>':''}</td>
+      <td>${g.vagas?`${g.ocupadas}/${g.vagas}`:`${g.ocupadas} <small>(sem limite definido)</small>`}</td>
+      <td>${g.encontros_realizados}${g.encontros_previstos?'/'+g.encontros_previstos:''}${g.ultimo_encontro?`<br><small>último: ${fmtD(g.ultimo_encontro)}</small>`:''}</td><td>${esc(g.status)}</td>
+      <td><button class="mini" data-gm="${esc(g.id)}">Participantes</button> <button class="mini" data-gen="${esc(g.id)}">Encontros</button>${meu?` <button class="mini" data-ge="${esc(g.id)}">Editar</button> <button class="mini" data-gd="${esc(g.id)}">Excluir</button>`:''}</td></tr>`;}).join('')
+      ||'<tr><td colspan="9" style="color:var(--muted)">Nenhum grupo cadastrado ainda.</td></tr>';
   }catch(e){if(token)alert(e.message);}
 }
 function linhaHor(x){
@@ -529,6 +683,8 @@ function linhaHor(x){
 async function abrirGrupo(g){
   gpId=g?g.id:null;$('gpErr').classList.add('hidden');$('dlgGTit').textContent=g?'Editar grupo':'Novo grupo';
   $('gpNome').value=g?g.nome:'';$('gpStatus').value=g?g.status:'Ativo';$('gpHor').innerHTML='';
+  $('gpIni').value=g?.data_inicio||'';$('gpFim').value=g?.data_fim||'';$('gpVagas').value=g?.vagas||'';$('gpPrev').value=g?.encontros_previstos||'';$('gpLocal').value=g?.local||'';
+  if(g&&g.ocupadas)$('gpVagas').min=g.ocupadas;else $('gpVagas').min=1;
   (g&&g.horarios.length?g.horarios:[{dia_semana:1,hora_inicio:'08:00',hora_fim:'09:00'}]).forEach(linhaHor);
   const sa=user.role==='Super Administrador';$('fgpProf').classList.toggle('hidden',!sa);
   if(sa){
@@ -544,28 +700,96 @@ async function abrirMembros(id){
   try{
     const r=await api(`/api/grupos/${id}/guias`);
     $('dlgGMTit').textContent='Participantes — '+r.grupo.nome;
-    $('gmLista').innerHTML=r.guias.length?`<table class="data-table"><thead><tr><th>Paciente</th><th>Prioridade</th><th></th></tr></thead><tbody>${r.guias.map(k=>`<tr><td><b>${esc(k.nome_paciente)}</b><br><small>${esc(fmtCpf(k.cpf_paciente))}</small></td><td>${esc(PRI[k.prioridade]??k.prioridade)}</td><td>${r.pode_gerir?`<button class="mini" data-gmrm="${+k.id}">Remover</button>`:''}</td></tr>`).join('')}</tbody></table>`
-      :'<p style="color:var(--muted)">Nenhum participante ainda. Abra uma guia de atividade coletiva e use “Alocar ao grupo”.</p>';
+    $('gmInfo').textContent=(r.grupo.vagas?`Vagas ocupadas: ${r.grupo.ocupadas} de ${r.grupo.vagas}. `:'')+'Para incluir, abra uma guia de atividade coletiva e use “Alocar ao grupo”.';
+    const fr=f=>f.encontros?`${f.presencas}/${f.encontros} (${f.percentual}%)${f.faltas_seguidas>=2?`<br><small class="freq-alerta">${f.faltas_seguidas} faltas seguidas</small>`:''}`:'<small>sem encontros</small>';
+    $('gmLista').innerHTML=r.guias.length?`<table class="data-table"><thead><tr><th>Paciente</th><th>Prioridade</th><th>Comunicado</th><th>Frequência</th><th></th></tr></thead><tbody>${r.guias.map(k=>`<tr><td><b>${esc(k.nome_paciente)}</b><br><small>${esc(fmtCpf(k.cpf_paciente))} · desde ${fmtD(k.data_inclusao)}</small></td><td>${esc(PRI[k.prioridade]??k.prioridade)}</td><td>${k.comunicacao_realizada==='Sim'?'Sim':'<span class="freq-alerta">Não</span>'}</td><td>${fr(k.frequencia)}</td>
+      <td>${r.pode_gerir?`<select data-gmmot="${+k.id}" aria-label="Motivo do encerramento">${optL(r.motivos_grupo)}</select> <button class="mini" data-gmenc="${+k.id}">Encerrar participação</button> `:''}${k.pode_remover?`<button class="mini" data-gmrm="${+k.id}">Remover</button>`:''}</td></tr>`).join('')}</tbody></table>`
+      :'<p style="color:var(--muted)">Nenhum participante ainda.</p>';
     if(!$('dlgGM').open)$('dlgGM').showModal();
   }catch(err){alert(err.message);}
 }
 $('gmFechar').onclick=()=>$('dlgGM').close();
-$('gmLista').onclick=async e=>{const k=e.target.dataset?.gmrm;if(!k||!confirm('Remover o paciente deste grupo? A guia volta a aguardar alocação.'))return;
-  try{await api(`/api/grupos/${gmId}/guias/${k}`,{method:'DELETE'});await abrirMembros(gmId);carregarGrupos();carregar();}
-  catch(err){$('gmErr').textContent=err.message;$('gmErr').classList.remove('hidden');}};
+$('gmLista').onclick=async e=>{
+  const rm=e.target.dataset?.gmrm,en=e.target.dataset?.gmenc;if(!rm&&!en)return;
+  try{
+    if(rm){if(!confirm('Remover o paciente deste grupo? A guia volta a aguardar alocação.'))return;await api(`/api/grupos/${gmId}/guias/${rm}`,{method:'DELETE'});}
+    else{const mot=$('gmLista').querySelector(`[data-gmmot="${en}"]`).value;let obs='';
+      if(mot==='Outro'){obs=prompt('Descreva o motivo do encerramento:')||'';if(!obs)return;}
+      if(!confirm(`Encerrar a participação com o motivo “${mot}”? A guia será encerrada.`))return;
+      await api(`/api/guias/${en}/encerrar-grupo`,{method:'POST',body:JSON.stringify({motivo:mot,observacao:obs})});}
+    await abrirMembros(gmId);carregarGrupos();carregar();
+  }catch(err){$('gmErr').textContent=err.message;$('gmErr').classList.remove('hidden');}
+};
+// ---------- Encontros e presença ----------
+let EN=null,encGrupo=null,encEdit=null;
+async function abrirEncontros(id){
+  encGrupo=id;$('encErr').classList.add('hidden');
+  try{
+    EN=await api(`/api/grupos/${id}/encontros`);
+    const g=EN.grupo;
+    $('encTit').textContent='Encontros — '+g.nome;
+    $('encInfo').textContent=`Ciclo: ${cicloTxt(g.data_inicio,g.data_fim)}${g.encontros_previstos?` · ${EN.encontros.length} de ${g.encontros_previstos} encontros previstos`:` · ${EN.encontros.length} encontro(s) registrado(s)`}${g.local?' · '+g.local:''}${g.horarios.length?' · '+horariosTxt(g.horarios):''}`;
+    $('fEnc').classList.toggle('hidden',!EN.pode_gerir);
+    if(EN.pode_gerir)novoEncontro();
+    renderEncontros();
+    if(!$('dlgEnc').open)$('dlgEnc').showModal();
+  }catch(err){alert(err.message);}
+}
+function horaPadrao(data){const d=new Date(data+'T12:00:00Z').getUTCDay();return (EN.grupo.horarios.find(h=>h.dia_semana===d)||EN.grupo.horarios[0]||{hora_inicio:''}).hora_inicio;}
+function novoEncontro(){
+  encEdit=null;$('encFormTit').textContent='Registrar encontro';$('encCancelarEd').classList.add('hidden');
+  $('encData').value=hojeISO();$('encData').max=hojeISO();if(EN.grupo.data_inicio)$('encData').min=EN.grupo.data_inicio;
+  $('encHora').value=horaPadrao(hojeISO());$('encTema').value='';$('encObs').value='';renderPresenca();
+}
+function renderPresenca(){
+  const data=$('encData').value;
+  let lista;
+  if(encEdit){const e=EN.encontros.find(x=>x.id===encEdit);lista=e.presencas.map(p=>({id:p.guia_id,nome:p.nome_paciente,presente:p.presente,just:p.justificativa||''}));
+    EN.participantes.filter(p=>String(p.data_inclusao).slice(0,10)<=data&&!lista.some(l=>l.id===p.id)).forEach(p=>lista.push({id:p.id,nome:p.nome_paciente,presente:true,just:''}));}
+  else lista=EN.participantes.filter(p=>!data||String(p.data_inclusao).slice(0,10)<=data).map(p=>({id:p.id,nome:p.nome_paciente,presente:true,just:''}));
+  $('encPres').innerHTML=lista.length?lista.map(p=>`<div class="pres-row" data-pid="${p.id}"><span>${esc(p.nome)}</span><label class="chk"><input type="checkbox" data-pres${p.presente?' checked':''}>Presente</label><input type="text" data-just placeholder="Justificativa da ausência (opcional)" maxlength="200" value="${esc(p.just)}"${p.presente?' disabled':''}></div>`).join('')
+    :'<p class="ac-muted">Nenhum participante ativo nessa data.</p>';
+  $('encSalvar').disabled=!lista.length;
+}
+$('encData').onchange=()=>{if(!encEdit)$('encHora').value=horaPadrao($('encData').value);renderPresenca();};
+$('encPres').onchange=e=>{if(e.target.matches('[data-pres]')){const j=e.target.closest('.pres-row').querySelector('[data-just]');j.disabled=e.target.checked;if(e.target.checked)j.value='';}};
+function renderEncontros(){
+  $('encLista').innerHTML=EN.encontros.length?`<table class="data-table enc-lista"><thead><tr><th>Data</th><th>Tema</th><th>Presentes</th><th>Ausentes</th><th>Registrado por</th><th></th></tr></thead><tbody>${EN.encontros.map(e=>`<tr><td>${fmtD(e.data)} ${esc(e.hora_inicio)}</td><td>${esc(e.tema||'—')}${e.observacao?`<br><small>${esc(e.observacao)}</small>`:''}</td><td>${e.presentes}</td><td title="${esc(e.presencas.filter(p=>!p.presente).map(p=>p.nome_paciente+(p.justificativa?' ('+p.justificativa+')':'')).join(', '))}">${e.ausentes}</td><td>${esc(e.registrado_por||'—')}</td><td>${EN.pode_gerir?`<button class="mini" data-ened="${e.id}">Editar</button> <button class="mini" data-endl="${e.id}">Excluir</button>`:''}</td></tr>`).join('')}</tbody></table>`
+    :'<p class="ac-muted">Nenhum encontro registrado ainda.</p>';
+}
+$('encLista').onclick=async e=>{
+  const ed=+e.target.dataset?.ened,dl=+e.target.dataset?.endl;
+  if(ed){const x=EN.encontros.find(k=>k.id===ed);encEdit=ed;$('encFormTit').textContent='Editar encontro de '+fmtD(x.data);$('encCancelarEd').classList.remove('hidden');
+    $('encData').value=x.data;$('encHora').value=x.hora_inicio;$('encTema').value=x.tema||'';$('encObs').value=x.observacao||'';renderPresenca();$('fEnc').scrollIntoView({block:'nearest'});}
+  if(dl){if(!confirm('Excluir este encontro e a lista de presença dele?'))return;
+    try{await api(`/api/grupos/${encGrupo}/encontros/${dl}`,{method:'DELETE'});await abrirEncontros(encGrupo);carregarGrupos();}catch(err){$('encErr').textContent=err.message;$('encErr').classList.remove('hidden');}}
+};
+$('encCancelarEd').onclick=novoEncontro;
+$('encFechar').onclick=()=>$('dlgEnc').close();
+$('fEnc').onsubmit=async e=>{
+  e.preventDefault();$('encErr').classList.add('hidden');
+  const presencas=[...$('encPres').querySelectorAll('.pres-row')].map(r=>({guia_id:+r.dataset.pid,presente:r.querySelector('[data-pres]').checked,justificativa:r.querySelector('[data-just]').value}));
+  const body={data:$('encData').value,hora_inicio:$('encHora').value,tema:$('encTema').value,observacao:$('encObs').value,presencas};
+  try{
+    await api(`/api/grupos/${encGrupo}/encontros${encEdit?'/'+encEdit:''}`,{method:encEdit?'PUT':'POST',body:JSON.stringify(body)});
+    await abrirEncontros(encGrupo);carregarGrupos();
+  }catch(err){$('encErr').textContent=err.message;$('encErr').classList.remove('hidden');}
+};
 $('btnNovoGrupo').onclick=()=>abrirGrupo(null);
 $('gpCan').onclick=()=>$('dlgG').close();
 $('gpAdd').onclick=()=>linhaHor({dia_semana:1,hora_inicio:'08:00',hora_fim:'09:00'});
 $('gpHor').onclick=e=>{if(e.target.dataset.rm!==undefined&&$('gpHor').children.length>1)e.target.closest('.hrow').remove();};
-$('tblG').onclick=async e=>{const ed=e.target.dataset?.ge,dl=e.target.dataset?.gd,gm=e.target.dataset?.gm;
+$('tblG').onclick=async e=>{const ed=e.target.dataset?.ge,dl=e.target.dataset?.gd,gm=e.target.dataset?.gm,gen=e.target.dataset?.gen;
   if(gm)abrirMembros(gm);
+  if(gen)abrirEncontros(gen);
   if(ed)abrirGrupo(GR.find(x=>x.id===ed));
   if(dl){if(!confirm('Excluir este grupo?'))return;try{await api('/api/grupos/'+dl,{method:'DELETE'});carregarGrupos();}catch(err){alert(err.message);}}};
 $('fGrupo').onsubmit=async e=>{e.preventDefault();
   const horarios=[...$('gpHor').children].map(r=>({dia_semana:+r.querySelector('[data-f=dia]').value,hora_inicio:r.querySelector('[data-f=ini]').value,hora_fim:r.querySelector('[data-f=fim]').value}));
-  const body={nome:$('gpNome').value,status:$('gpStatus').value,horarios,profissional_id:$('gpProf').value};
+  const body={nome:$('gpNome').value,status:$('gpStatus').value,horarios,profissional_id:$('gpProf').value,vagas:$('gpVagas').value,data_inicio:$('gpIni').value,data_fim:$('gpFim').value,encontros_previstos:$('gpPrev').value,local:$('gpLocal').value};
   try{await api(gpId?'/api/grupos/'+gpId:'/api/grupos',{method:gpId?'PUT':'POST',body:JSON.stringify(body)});$('dlgG').close();carregarGrupos();}
   catch(err){$('gpErr').textContent=err.message;$('gpErr').classList.remove('hidden');}};
+// ---------- Administração (Super Administrador) ----------
 async function carregarAdmin(){try{AD=await api('/api/admin/dados');renderAdmin();}catch(e){$('admBody').innerHTML='<tr><td>'+esc(e.message)+'</td></tr>';}}
 const nomeDe=(l,id)=>l.find(x=>x.id===id)?.nome||'—';
 const CFG={
@@ -622,6 +846,261 @@ function formAdm(item){
  $('dlgA').showModal();
 }
 if(token&&user)mostrarApp();else window.iniciarRede();
+
+</script>
+<script>
+
+// Guia de uso (autoinstrução): destaca as partes de cada tela e janela e explica o que fazer.
+// Abre sozinho na primeira vez que a pessoa vê cada tela (marca guardada na conta e neste navegador)
+// e pode ser revisto no botão "?" do alto ou no menu do nome, em "Como usar esta tela".
+(() => {
+  const VERSAO = 1; // aumente para mostrar de novo a todos depois de mudar um roteiro
+  const perfilDe = (u) => u.role === 'Super Administrador' ? 'sa' : u.role === 'Profissional Executante' ? 'prof' : 'gestao';
+  const T = (prof, outros) => (u) => perfilDe(u) === 'prof' ? prof : outros;
+
+  // alvo: seletor CSS (o passo é pulado se não estiver visível) ou ausente (passo central); so: perfis em que o passo aparece
+  const ROTEIROS = {
+    guias: [
+      { titulo: 'Boas-vindas ao Olhar eMulti', texto: 'Este guia mostra, em poucos passos, como usar cada tela. Ele aparece na primeira vez que você abre uma tela ou janela e pode ser revisto quando quiser no botão “?” do alto ou no menu do seu nome, em “Como usar esta tela”.' },
+      { alvo: '#sideNav .side-nav__items', titulo: 'Menu', texto: (u) => 'Guias, Grupos e Relatórios.' + (perfilDe(u) === 'sa' ? ' A Administração (usuários, equipes, unidades, etiquetas e permissões) aparece só para o Super Administrador.' : '') },
+      { alvo: '#btnNova', titulo: 'Nova guia', texto: T('Cadastre o encaminhamento recebido. Defina primeiro a elegibilidade (atendimento individual ou atividade coletiva) e depois os dados do paciente e o motivo. A equipe e a especialidade são as suas.', 'Cadastre o encaminhamento recebido. Defina primeiro a elegibilidade (atendimento individual ou atividade coletiva), escolha a equipe e a unidade e preencha os dados do paciente e o motivo.') },
+      { alvo: '#filtrosG', titulo: 'Busca e filtros', texto: 'Procure pelo nome ou pelo CPF e filtre por situação, especialidade e equipe. A situação começa em “Em aberto”; escolha “Todas” para ver também as encerradas, arquivadas e canceladas. “Exportar planilha (CSV)” baixa a lista do jeito que está filtrada.' },
+      { alvo: '#tbl tr[data-id]', titulo: 'As guias', texto: 'A lista segue a prioridade (0 é a mais urgente) e a data de cadastro. Abaixo da situação aparece o próximo passo, em destaque quando é uma pendência: registrar o agendamento, comunicar o paciente, registrar o comparecimento ou a falta. Clique na guia para abrir o acompanhamento.' },
+      { alvo: '#btnGuiaTopo', titulo: 'Ajuda', texto: 'Clique aqui sempre que quiser rever o guia da tela ou da janela em que você está.' }
+    ],
+    grupos: [
+      { alvo: '#btnNovoGrupo', so: ['prof', 'sa'], titulo: 'Novo grupo', texto: 'Defina o nome, o ciclo (início e, se houver, término), as vagas, os encontros previstos, o local e os dias e horários. O mesmo profissional não pode ter grupos ativos com horários que se sobrepõem no mesmo período.' },
+      { alvo: '#tblG tr:first-child', titulo: 'Os grupos', texto: T('Cada linha mostra o ciclo, as vagas ocupadas, os encontros realizados em relação aos previstos e a data do último encontro. Editar e Excluir aparecem só nos grupos que você conduz.', 'Os grupos das equipes que você acompanha, com o ciclo, as vagas ocupadas, os encontros realizados em relação aos previstos e a data do último encontro.') },
+      { alvo: '#tblG [data-gm]', titulo: 'Participantes', texto: 'Mostra quem está no grupo, se já foi comunicado e a frequência de cada um, com alerta a partir de 2 faltas seguidas. O responsável encerra a participação (com motivo); o responsável e a gerência podem retirar o paciente, que volta a aguardar alocação.' },
+      { alvo: '#tblG [data-gen]', titulo: 'Encontros', texto: T('Registre cada encontro no dia em que ele acontece, ou depois: data, tema e a presença de todos os participantes. A frequência é calculada a partir desse registro.', 'Consulte os encontros registrados e a presença de cada participante. O registro é feito pelo profissional responsável pelo grupo.') },
+      { titulo: 'Como o paciente entra no grupo', texto: 'Abra, na tela Guias, uma guia de atividade coletiva que esteja aguardando e use “Alocar ao grupo”. Em seguida, registre na própria guia a comunicação com o paciente.' }
+    ],
+    relatorios: [
+      { alvo: '#filtrosR', titulo: 'Filtros', texto: 'Escolha o período (pela data de emissão das guias e pela data dos encontros), a equipe, a unidade e a especialidade e clique em Atualizar. Os números consideram apenas as guias e os grupos que o seu acesso alcança.' },
+      { alvo: '#relBody .kpis', titulo: 'Indicadores', texto: 'Fila de espera e espera mediana, tempo até o agendamento ou a alocação, taxa de falta nas consultas, comunicação com os pacientes e ocupação e frequência dos grupos.' },
+      { alvo: '#relBody .rel-tabs', titulo: 'Distribuições', texto: 'Totais por situação, especialidade, elegibilidade, desfecho, equipe e unidade.' },
+      { alvo: '#relBody .table-wrap', titulo: 'Grupos', texto: 'Uma linha por grupo: participantes e vagas, ocupação, encontros no período e frequência.' }
+    ],
+    admin: [
+      { alvo: '#admTabs', titulo: 'Cadastros', texto: 'Usuários, equipes, unidades, etiquetas e permissões cruzadas entre especialidades.' },
+      { alvo: '#admNovo', titulo: 'Novo cadastro', texto: 'Cria um item na aba aberta. Para quem entra pelo Apoio APS, o login deve ser igual ao do Apoio, e a senha pode ficar vazia.' },
+      { alvo: '#admBody tr', titulo: 'Editar e excluir', texto: 'Use os botões de cada linha. O sistema não exclui o que deixaria guias, grupos ou usuários sem vínculo e explica o motivo.' }
+    ],
+    'nova-guia': [
+      { alvo: '#gModal', titulo: 'Elegibilidade', texto: 'Comece por aqui. Atendimento individual segue para o agendamento da consulta; atividade coletiva segue para a alocação em grupo.' },
+      { alvo: '#gCpf', titulo: 'CPF e nome', texto: 'O CPF é conferido. Se o paciente já tiver guia em aberto na mesma especialidade, o sistema avisa antes de cadastrar.' },
+      { alvo: '#gPri', titulo: 'Prioridade', texto: 'De 0 (mais urgente) a 3. É ela que ordena a lista de guias.' },
+      { alvo: '#gUnidade', titulo: 'Unidade', texto: 'Só aparecem as unidades atendidas pela equipe.' },
+      { alvo: '#gEtiq', titulo: 'Etiquetas', texto: 'Marque as que ajudam a organizar o acompanhamento. Elas são cadastradas na Administração.' }
+    ],
+    'ficha-guia': [
+      { alvo: '#acomp .ac-head', titulo: 'Situação da guia', texto: 'A situação atual, a consulta marcada, as faltas registradas e o desfecho, quando houver.' },
+      { alvo: '#acomp > .ac-box', titulo: 'Próximo passo', texto: 'Cada quadro é uma etapa: registrar o agendamento ou alocar no grupo, comunicar o paciente e registrar o desfecho. Só aparecem as etapas possíveis agora.' },
+      { alvo: '#acomp .ac-prog', titulo: 'Regra de contato', texto: 'Registre cada tentativa de contato. Para arquivar por falta de contato são necessárias 3 tentativas sem sucesso, com pelo menos 60 minutos entre elas, em 2 dias diferentes.' },
+      { alvo: '#acomp details.ac-box', titulo: 'Cancelar a guia', texto: 'Para guia duplicada, lançada por engano, desistência, mudança de município ou óbito. O motivo fica no histórico, e só o Super Administrador pode reabrir.' },
+      { alvo: '#acomp .ac-hist', titulo: 'Histórico', texto: 'Tudo o que aconteceu com a guia, com data, hora e autor, inclusive as tentativas de contato e as alterações de dados.' },
+      { alvo: '#gDadosTit', titulo: 'Dados da guia', texto: 'Corrija aqui nome, CPF, prioridade, data de emissão, motivo e etiquetas. Cada alteração fica registrada no histórico.' }
+    ],
+    encontros: [
+      { alvo: '#fEnc', titulo: 'Registrar encontro', texto: 'Informe a data (no dia do encontro ou depois), o horário e o tema.' },
+      { alvo: '#encPres', titulo: 'Presença', texto: 'Os participantes daquela data já vêm marcados como presentes. Desmarque quem faltou e, se souber, anote a justificativa.' },
+      { alvo: '#encLista', titulo: 'Encontros registrados', texto: 'Edite ou exclua um encontro para corrigir a presença. A frequência dos participantes é recalculada na hora.' }
+    ],
+    'grupo-form': [
+      { alvo: '#gpIni', titulo: 'Ciclo', texto: 'O início é obrigatório. Deixe o término vazio se o grupo for contínuo.' },
+      { alvo: '#gpVagas', titulo: 'Vagas e encontros previstos', texto: 'O sistema não aloca pacientes além das vagas. Os encontros previstos servem de referência na lista de grupos e no relatório.' },
+      { alvo: '#gpLocal', titulo: 'Local', texto: 'Onde os encontros acontecem, por exemplo a unidade e a sala.' },
+      { alvo: '#gpHor', titulo: 'Dias e horários', texto: 'Inclua um ou mais dias e horários. Eles sugerem o horário ao registrar cada encontro.' }
+    ]
+  };
+
+  let eu = null; // { ...usuário, guias: { tela: versão } }
+  const chave = (tela) => `olhar-guia:${VERSAO}:${user?.id ?? 'x'}:${tela}`;
+  const ler = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+  const gravar = (k) => { try { localStorage.setItem(k, '1'); } catch { /* navegador sem armazenamento */ } };
+  const vistoNaConta = (tela) => (Number(eu?.guias?.[tela]) || 0) >= VERSAO;
+  function marcar(tela) {
+    gravar(chave(tela));
+    if (!eu || vistoNaConta(tela)) return;
+    eu.guias = { ...(eu.guias || {}), [tela]: VERSAO };
+    api('/api/eu/guia', { method: 'POST', body: JSON.stringify({ tela, versao: VERSAO }) }).catch(() => { /* fica no navegador */ });
+  }
+  async function carregarEu() {
+    if (eu && eu.id === user?.id) return eu;
+    try { eu = await api('/api/eu'); } catch { eu = { ...(user || {}), guias: {} }; }
+    return eu;
+  }
+
+  const visivel = (e) => !!(e.offsetParent || e.getClientRects().length) && !e.closest('.hidden');
+  const achar = (alvo) => alvo ? [...document.querySelectorAll(alvo)].find(visivel) || null : null;
+
+  function estilo() {
+    if (document.getElementById('olhar-guia-estilo')) return;
+    const st = document.createElement('style'); st.id = 'olhar-guia-estilo';
+    st.textContent = `
+.og-fundo{position:fixed;inset:0;z-index:10000;background:transparent}
+.og-luz{position:fixed;z-index:10001;border-radius:12px;box-shadow:0 0 0 4px #3b6fd8,0 0 0 9999px rgba(15,27,61,.62);pointer-events:none;transition:all .25s ease}
+.og-luz.central{box-shadow:0 0 0 9999px rgba(15,27,61,.62);width:0;height:0;left:50%;top:50%}
+.og-card{position:fixed;z-index:10002;width:min(370px,calc(100vw - 24px));background:#fff;border-radius:14px;padding:18px 18px 14px;box-shadow:0 18px 48px rgba(15,27,61,.35);font:15px/1.5 Montserrat,system-ui,sans-serif;color:#1d2433;text-align:left}
+.og-card .passo{font-size:12px;font-weight:700;color:#3b6fd8;letter-spacing:.03em}
+.og-card h3{margin:2px 0 6px;font-size:17px;color:#203b8f}
+.og-card p{margin:0}
+.og-card .bolinhas{display:flex;gap:5px;margin:14px 0 0}
+.og-card .bolinhas i{width:7px;height:7px;border-radius:50%;background:#c9d6f2}
+.og-card .bolinhas i.on{background:#203b8f;width:18px;border-radius:99px}
+.og-card .acoes{display:flex;gap:8px;align-items:center;margin-top:12px}
+.og-card .acoes .esp{flex:1}
+.og-card button{font:inherit;font-size:14px;font-weight:700;border-radius:10px;padding:8px 14px;cursor:pointer;border:1.5px solid #203b8f;background:#fff;color:#203b8f;min-height:40px}
+.og-card button.prox{background:#203b8f;color:#fff}
+.og-card button.pular{border:0;padding:8px 4px;color:#5b6475;text-decoration:underline;font-weight:600}
+.og-card button:focus-visible{outline:3px solid #3b6fd8;outline-offset:2px}
+.guia-btn{width:34px;height:34px;padding:0;border-radius:50%;border:1.5px solid rgba(255,255,255,.7);background:transparent;color:#fff;font:700 16px Montserrat,system-ui,sans-serif;cursor:pointer;margin-right:10px;flex:0 0 auto}
+.guia-btn:hover,.guia-btn:focus-visible{background:rgba(255,255,255,.16);outline:none}
+@media (max-width:760px){.og-card{left:12px!important;right:12px;width:auto;top:auto!important;bottom:calc(16px + env(safe-area-inset-bottom))}}
+@media (prefers-reduced-motion:reduce){.og-luz{transition:none}}`;
+    document.head.append(st);
+  }
+
+  let aberto = null;
+  function fechar() { if (!aberto) return; aberto.limpar(); aberto = null; }
+  // Janela aberta (showModal) fica numa camada acima de tudo: o guia é montado dentro dela.
+  const recipiente = () => [...document.querySelectorAll('dialog[open]')].pop() || document.body;
+
+  function mostrar(passos, aoFechar) {
+    fechar(); estilo();
+    $('accountMenu')?.classList.add('hidden');
+    const caixa = recipiente();
+    const fundo = document.createElement('div'); fundo.className = 'og-fundo';
+    const luz = document.createElement('div'); luz.className = 'og-luz';
+    const card = document.createElement('div'); card.className = 'og-card';
+    card.setAttribute('role', 'dialog'); card.setAttribute('aria-modal', 'true'); card.setAttribute('aria-labelledby', 'og-t');
+    caixa.append(fundo, luz, card);
+    let i = 0;
+    function posicionar() {
+      const el = passos[i].el, r = el ? el.getBoundingClientRect() : null;
+      if (!r) { luz.className = 'og-luz central'; luz.removeAttribute('style'); }
+      else { luz.className = 'og-luz'; const m = 6; Object.assign(luz.style, { left: `${r.left - m}px`, top: `${r.top - m}px`, width: `${r.width + 2 * m}px`, height: `${r.height + 2 * m}px` }); }
+      const cw = card.offsetWidth, ch = card.offsetHeight, vw = innerWidth, vh = innerHeight;
+      let x, y;
+      if (!r) { x = (vw - cw) / 2; y = Math.max(16, (vh - ch) / 2); }
+      else {
+        x = Math.min(Math.max(12, r.left), vw - cw - 12);
+        y = r.bottom + 14 + ch < vh ? r.bottom + 14 : r.top - 14 - ch;
+        if (y < 12) { y = Math.min(vh - ch - 12, Math.max(12, r.top)); x = r.right + 14 + cw < vw ? r.right + 14 : Math.max(12, r.left - 14 - cw); }
+      }
+      card.style.left = `${x}px`; card.style.top = `${y}px`;
+    }
+    function desenhar() {
+      const p = passos[i], texto = typeof p.texto === 'function' ? p.texto(user) : p.texto, ult = i === passos.length - 1;
+      card.innerHTML = `<div class="passo">${passos.length > 1 ? `Passo ${i + 1} de ${passos.length}` : 'Dica'}</div><h3 id="og-t"></h3><p></p>
+        ${passos.length > 1 ? `<div class="bolinhas" aria-hidden="true">${passos.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</div>` : ''}
+        <div class="acoes">${ult ? '' : '<button class="pular" type="button">Pular o guia</button>'}<span class="esp"></span>
+        ${i > 0 ? '<button class="volta" type="button">Voltar</button>' : ''}<button class="prox" type="button">${ult ? 'Entendi' : 'Próximo'}</button></div>`;
+      card.querySelector('h3').textContent = p.titulo;
+      card.querySelector('p').textContent = texto;
+      card.querySelector('.prox').onclick = () => (ult ? terminar() : ir(i + 1));
+      card.querySelector('.volta')?.addEventListener('click', () => ir(i - 1));
+      card.querySelector('.pular')?.addEventListener('click', terminar);
+      if (p.el) p.el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      setTimeout(posicionar, 320); posicionar();
+      card.querySelector('.prox').focus({ preventScroll: true });
+    }
+    const ir = (n) => { i = n; desenhar(); };
+    function terminar() { fechar(); aoFechar?.(); }
+    const tecla = (e) => {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); terminar(); }
+      else if (e.key === 'ArrowRight' && i < passos.length - 1) ir(i + 1);
+      else if (e.key === 'ArrowLeft' && i > 0) ir(i - 1);
+      else if (e.key === 'Tab') {
+        const f = [...card.querySelectorAll('button')], a = f.indexOf(document.activeElement);
+        if (e.shiftKey && a <= 0) { e.preventDefault(); f.at(-1).focus(); } else if (!e.shiftKey && a === f.length - 1) { e.preventDefault(); f[0].focus(); } else if (a < 0) { e.preventDefault(); f[0].focus(); }
+      }
+    };
+    const cancelar = (e) => e.preventDefault(); // Esc com o guia aberto não fecha a janela de baixo
+    const reposicionar = () => posicionar();
+    document.addEventListener('keydown', tecla, true); addEventListener('resize', reposicionar); addEventListener('scroll', reposicionar, true);
+    if (caixa.tagName === 'DIALOG') caixa.addEventListener('cancel', cancelar);
+    aberto = { tela: passos.tela, limpar() { document.removeEventListener('keydown', tecla, true); removeEventListener('resize', reposicionar); removeEventListener('scroll', reposicionar, true); if (caixa.tagName === 'DIALOG') caixa.removeEventListener('cancel', cancelar); fundo.remove(); luz.remove(); card.remove(); } };
+    desenhar();
+  }
+
+  function passosDa(tela) {
+    const p = perfilDe(user);
+    return (ROTEIROS[tela] || []).filter((x) => !x.so || x.so.includes(p)).map((x) => ({ ...x, el: achar(x.alvo) })).filter((x) => !x.alvo || x.el);
+  }
+  // Tela ou janela em que a pessoa está agora
+  function telaAtual() {
+    const d = [...document.querySelectorAll('dialog[open]')].pop();
+    if (d?.id === 'dlgEnc') return 'encontros';
+    if (d?.id === 'dlgG') return 'grupo-form';
+    if (d?.id === 'dlg') return editId ? 'ficha-guia' : 'nova-guia';
+    if (d) return null;
+    const vis = { vGuias: 'guias', vGrupos: 'grupos', vRel: 'relatorios', admin: 'admin' };
+    for (const [id, t] of Object.entries(vis)) if ($(id) && $(id).style.display !== 'none') return t;
+    return 'guias';
+  }
+  const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
+  async function prontaPara(tela) {
+    const sinal = { guias: '#tbl tr', grupos: '#tblG tr', relatorios: '#relBody .kpis', admin: '#admBody tr', 'ficha-guia': '#acomp .ac-head', encontros: '#encLista > *' }[tela];
+    for (let t = 0; t < 40 && sinal && !document.querySelector(sinal); t++) await esperar(150);
+    await esperar(250);
+  }
+
+  async function abrir(tela, { forcar = false } = {}) {
+    if (!user || !tela || (aberto && !forcar)) return;
+    if (!forcar) {
+      await carregarEu();
+      if (vistoNaConta(tela)) return;
+      if (ler(chave(tela))) { marcar(tela); return; }
+    }
+    await prontaPara(tela);
+    if (!forcar && telaAtual() !== tela) return; // a pessoa já saiu dessa tela
+    const passos = passosDa(tela);
+    if (!passos.length) {
+      if (forcar) mostrar([{ titulo: 'Esta tela', texto: 'Ainda não há um guia para esta parte. Volte à lista principal e abra o guia de novo.' }]);
+      return;
+    }
+    mostrar(passos, () => marcar(tela));
+  }
+  const rever = () => { $('accountMenu')?.classList.add('hidden'); abrir(telaAtual() || 'guias', { forcar: true }); };
+
+  // Botão "?" no alto e itens no menu do nome
+  const topo = document.querySelector('.app-topbar .account-wrap');
+  if (topo && !$('btnGuiaTopo')) {
+    const b = document.createElement('button'); b.type = 'button'; b.id = 'btnGuiaTopo'; b.className = 'guia-btn'; b.textContent = '?';
+    b.title = 'Como usar esta tela'; b.setAttribute('aria-label', 'Como usar esta tela'); b.onclick = (e) => { e.stopPropagation(); rever(); };
+    const grupo = document.createElement('div'); grupo.style.cssText = 'display:flex;align-items:center';
+    topo.parentElement.insertBefore(grupo, topo); grupo.append(b, topo);
+    estilo();
+  }
+  const menu = $('accountMenu');
+  if (menu && !$('btnGuiaMenu')) {
+    const mk = (id, txt, fn) => { const b = document.createElement('button'); b.type = 'button'; b.id = id; b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.6M12 17h.01"/></svg><span>${txt}</span>`; b.onclick = (e) => { e.stopPropagation(); fn(); }; return b; };
+    menu.prepend(mk('btnGuiaMenu', 'Como usar esta tela', rever), mk('btnGuiaTodos', 'Rever os guias de todas as telas', async () => {
+      menu.classList.add('hidden');
+      try { await api('/api/eu/guia', { method: 'DELETE' }); } catch { /* segue só no navegador */ }
+      try { Object.keys(localStorage).filter((k) => k.startsWith('olhar-guia:')).forEach((k) => localStorage.removeItem(k)); } catch { /* sem armazenamento */ }
+      if (eu) eu.guias = {};
+      abrir(telaAtual() || 'guias');
+    }));
+  }
+
+  // Abre sozinho: ao trocar de tela e ao abrir uma janela pela primeira vez
+  const vistaOriginal = window.vista;
+  if (typeof vistaOriginal === 'function') window.vista = vista = function (v) { const r = vistaOriginal.apply(this, arguments); fechar(); setTimeout(() => abrir({ guias: 'guias', grupos: 'grupos', rel: 'relatorios', admin: 'admin' }[v]), 0); return r; };
+  new MutationObserver((ms) => {
+    for (const m of ms) {
+      const d = m.target;
+      if (d.tagName !== 'DIALOG') continue;
+      if (d.open) setTimeout(() => abrir(telaAtual()), 0);
+      else if (aberto && d.contains(document.querySelector('.og-card'))) fechar();
+    }
+  }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['open'] });
+  // Se o app já estava aberto quando este script carregou (sessão restaurada), abre o guia da tela inicial
+  if (user && !$('app').classList.contains('hidden')) setTimeout(() => abrir(telaAtual()), 0);
+  window.OlharGuia = { abrir, rever, ROTEIROS };
+})();
+
 </script>
 </body>
 </html>
